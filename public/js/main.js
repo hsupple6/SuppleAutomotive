@@ -413,6 +413,21 @@
     }
   }
 
+  var footerDevResumeLink = byId('footerDevResumeLink');
+  if (footerDevResumeLink) {
+    var resumeKeyBuf = '';
+    document.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var target = e.target;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (!e.key || e.key.length !== 1) return;
+      resumeKeyBuf = (resumeKeyBuf + e.key.toLowerCase()).slice(-6);
+      if (resumeKeyBuf !== 'resume') return;
+      footerDevResumeLink.hidden = false;
+      footerDevResumeLink.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
   var apiBaseForDev = (CONFIG.apiBaseUrl != null && CONFIG.apiBaseUrl !== '') ? CONFIG.apiBaseUrl.replace(/\/$/, '') : '';
   var footerDevControls = byId('footerDevControls');
   var footerDevAdminBtn = byId('footerDevAdminBtn');

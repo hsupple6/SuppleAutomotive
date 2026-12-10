@@ -437,6 +437,17 @@ seoContent.getAllPages().forEach(function (page) {
   });
 });
 
+// Resume dev page: /resume/<key> (same pattern as /hls and /lifeos). The file also lives at
+// /hayden-supple/resume/ so the portfolio can show it without the key.
+var resumeFile = path.join(__dirname, 'public', 'hayden-supple', 'resume', 'index.html');
+app.get(['/resume', '/resume/'], function (req, res) {
+  res.sendFile(resumeFile);
+});
+app.get('/resume/:token', function (req, res, next) {
+  if (/\./.test(req.params.token)) return next();
+  res.sendFile(resumeFile);
+});
+
 // Hayden Supple portfolio at /hayden-supple/ (public/hayden-supple, or submodule fallback)
 var haydenSuppleCandidates = [
   path.join(__dirname, 'public', 'hayden-supple'),
@@ -446,8 +457,10 @@ var haydenSupplePublic = haydenSuppleCandidates.find(function (dir) {
   return fs.existsSync(path.join(dir, 'index.html'));
 });
 if (haydenSupplePublic) {
-  app.get('/hayden-supple', function (req, res) {
-    res.redirect(301, '/hayden-supple/');
+  app.use('/hayden-supple', function (req, res, next) {
+    var pathOnly = String(req.originalUrl || '').split('?')[0];
+    if (pathOnly === '/hayden-supple') return res.redirect(301, '/hayden-supple/');
+    next();
   });
   app.use('/hayden-supple', express.static(haydenSupplePublic, { index: 'index.html' }));
 } else {

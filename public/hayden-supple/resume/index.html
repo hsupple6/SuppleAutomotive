@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hayden Supple — Resume</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+  <script src="/hayden-supple/resume/config.js"></script>
+  <script>
+    (function () {
+      var expected = (window.RESUME_CONFIG && window.RESUME_CONFIG.accessToken) || "";
+      var parts = location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+      var onPortfolio = parts[0] === "hayden-supple" && parts[1] === "resume";
+      var unlocked = parts[0] === "resume" && parts[1] === expected;
+      if (onPortfolio || unlocked) document.documentElement.classList.add("resume-open");
+      if (window.self !== window.top) document.documentElement.classList.add("resume-embed");
+    })();
+  </script>
+  <style>
+    :root {
+      --ink: #1c1917;
+      --muted: #44403c;
+      --faint: #78716c;
+      --line: #d6d3d1;
+      --accent: #1e3a4c;
+      --paper: #fffcf8;
+      --desk: #e7e2da;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--desk);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 10.25pt;
+      line-height: 1.42;
+    }
+
+    html:not(.resume-open) .toolbar,
+    html:not(.resume-open) .sheet { display: none; }
+    html.resume-open .lock { display: none; }
+
+    .lock {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--faint);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 0.7rem 1rem;
+      background: rgba(231, 226, 218, 0.92);
+      backdrop-filter: blur(8px);
+    }
+
+    .toolbar button,
+    .toolbar a {
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      color: var(--paper);
+      background: var(--accent);
+      border: 0;
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+    }
+
+    .toolbar a {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .stage {
+      display: flex;
+      justify-content: center;
+      padding: 0.5rem 1rem 2.5rem;
+    }
+
+    .sheet {
+      width: 8.5in;
+      min-height: 11in;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 0.44in 0.58in 0.38in;
+      box-shadow: 0 18px 50px rgba(40, 30, 20, 0.14);
+    }
+
+    header.who {
+      text-align: center;
+      margin-bottom: 0.55rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+      font-size: 22pt;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .target {
+      margin: 0.38rem 0 0;
+      font-size: 8.6pt;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.15rem 0;
+      margin: 0.42rem 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 8.7pt;
+    }
+
+    .contact li { display: flex; align-items: center; }
+    .contact li:not(:last-child)::after {
+      content: "·";
+      margin: 0 0.4rem;
+      color: var(--faint);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .contact a:hover { text-decoration: underline; }
+
+    .summary {
+      margin: 0.15rem 0 0.2rem;
+      text-align: center;
+      font-size: 9.5pt;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    section { margin-top: 0.72rem; }
+
+    h2 {
+      margin: 0 0 0.28rem;
+      padding-bottom: 0.08rem;
+      border-bottom: 1.5px solid var(--accent);
+      font-size: 8.4pt;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .item { margin: 0.46rem 0 0; }
+    .item:first-of-type { margin-top: 0.18rem; }
+
+    .item-top,
+    .edu-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1rem;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 10.4pt;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .org { font-weight: 500; }
+
+    .when {
+      flex: none;
+      font-size: 8.7pt;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .where {
+      margin: 0.08rem 0 0;
+      font-size: 8.6pt;
+      font-style: italic;
+      color: var(--faint);
+    }
+
+    ul {
+      margin: 0.2rem 0 0;
+      padding: 0 0 0 1.05rem;
+    }
+
+    li { margin: 0.14rem 0; padding: 0; }
+    li::marker { color: var(--accent); }
+
+    .skills p {
+      margin: 0.22rem 0;
+    }
+
+    .skills strong {
+      font-weight: 650;
+      color: var(--accent);
+    }
+
+    html.resume-embed body { background: var(--paper); }
+    html.resume-embed .toolbar { display: none; }
+    html.resume-embed .stage { padding: 0; }
+    html.resume-embed .sheet {
+      width: 100%;
+      min-height: 0;
+      box-shadow: none;
+      padding: 0.42in 0.48in 0.36in;
+    }
+
+    @media screen and (max-width: 820px) {
+      .stage { padding: 0.5rem 0 1.5rem; }
+      .sheet {
+        width: 100%;
+        min-height: 0;
+        padding: 1.15rem 1rem 1.4rem;
+        box-shadow: none;
+      }
+      .item-top, .edu-top { flex-direction: column; gap: 0; }
+      .when { white-space: normal; }
+      h1 { font-size: 1.7rem; }
+    }
+
+    @media print {
+      body {
+        background: white;
+        font-size: 10pt;
+        line-height: 1.32;
+      }
+      .toolbar, .lock { display: none !important; }
+      .stage { padding: 0; }
+      .sheet {
+        width: auto;
+        min-height: 0;
+        box-shadow: none;
+        padding: 0;
+      }
+      header.who { margin-bottom: 0.32rem; }
+      .contact {
+        flex-wrap: nowrap;
+        font-size: 7.7pt;
+        margin-top: 0.28rem;
+      }
+      .contact li,
+      .contact a { white-space: nowrap; }
+      .contact li:not(:last-child)::after { margin: 0 0.2rem; }
+      section { margin-top: 0.32rem; }
+      h2 { margin-bottom: 0.1rem; }
+      .item { margin-top: 0.16rem; }
+      .item:first-of-type { margin-top: 0.06rem; }
+      ul { margin-top: 0.06rem; }
+      li { margin: 0.02rem 0; }
+      .where { margin-top: 0.02rem; }
+      .skills p { margin: 0.06rem 0; }
+      @page { size: letter; margin: 0.42in 0.48in 0.36in; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <p class="lock">Private</p>
+
+  <div class="toolbar">
+    <button type="button" id="printBtn">Save as PDF</button>
+    <a href="/hayden-supple/#resume">Back to portfolio</a>
+  </div>
+
+  <div class="stage">
+    <article class="sheet">
+      <header class="who">
+        <h1>Hayden Supple</h1>
+        <p class="target">Mechanical Engineering</p>
+        <ul class="contact">
+          <li><a href="tel:+18054434181">(805) 443-4181</a></li>
+          <li><a href="mailto:hsupple@purdue.edu">hsupple@purdue.edu</a></li>
+          <li><a href="https://www.linkedin.com/in/hayden-supple/">linkedin.com/in/hayden-supple</a></li>
+          <li><a href="https://suppleautomotive.com/hayden-supple/">suppleautomotive.com/hayden-supple</a></li>
+        </ul>
+      </header>
+
+      <section>
+        <h2>Education</h2>
+        <div class="item">
+          <div class="edu-top">
+            <h3>Purdue University <span class="org">· B.S. Mechanical Engineering</span></h3>
+            <span class="when">Aug 2024 – Jun 2027</span>
+          </div>
+          <p class="where">West Lafayette, IN · GPA 3.22 / 4.00</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+
+        <div class="item">
+          <div class="item-top">
+            <h3>Mechanical Engineer Fellow <span class="org">· Handshake AI</span></h3>
+            <span class="when">Aug 2025 – Present</span>
+          </div>
+          <p class="where">West Lafayette, IN</p>
+          <ul>
+            <li>CAD, thermal FEA in FreeFem++, and internal/external CFD in OpenFOAM, 30+ hrs/week, as training data for engineering models.</li>
+            <li>Build the test problems, run them, and write up where the model's CAD, FEA, and CFD answers break.</li>
+          </ul>
+        </div>
+
+        <div class="item">
+          <div class="item-top">
+            <h3>Founding Product Design Engineer Intern <span class="org">· Bedrock AI</span></h3>
+            <span class="when">Mar 2025 – Feb 2026</span>
+          </div>
+          <p class="where">Palo Alto, CA</p>
+          <ul>
+            <li>Designed and fabricated a custom sheet-metal enclosure. DFA on the assembly, GD&amp;T on the geometry.</li>
+            <li>On-prem AI hosting, tunnel porting, and private vector databases for regulated work. Two units in production.</li>
+          </ul>
+        </div>
+
+        <div class="item">
+          <div class="item-top">
+            <h3>Full Stack Engineer <span class="org">· Purdue Autonomous Racing</span></h3>
+            <span class="when">Jan 2025 – Apr 2026</span>
+          </div>
+          <p class="where">West Lafayette, IN · 2nd internationally, Laguna Seca</p>
+          <ul>
+            <li>Full-stack app for 8 live ROS2 telemetry streams. Used it in the pits at 150+ mph.</li>
+            <li>GPS track map with local coordinate flattening, so the dot is where the car actually is.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Projects</h2>
+
+        <div class="item">
+          <div class="item-top">
+            <h3>UnLate · Autonomous Skateboard and iOS App</h3>
+            <span class="when">May 2025 – Dec 2026</span>
+          </div>
+          <ul>
+            <li>Carbon-fiber nylon and hand-machined 6061. CAD to a running prototype, FEA for strength and heat.</li>
+            <li>Dual 6384 motor powertrain, rack-and-pinion steering, custom 12S3P pack (540 Wh). 30+ mph.</li>
+            <li>Swift app with CoreML and a custom YOLO model. The board routes itself.</li>
+          </ul>
+        </div>
+
+        <div class="item">
+          <div class="item-top">
+            <h3>NMHS · Electronic Shelf Labeling</h3>
+            <span class="when">Jan 2025 – Dec 2025</span>
+          </div>
+          <ul>
+            <li>Modular tag with custom connectors, housings, and shelf-fit tolerances for existing store shelves.</li>
+            <li>DFM/DFA. Cut labeling labor by 20+ hours a week and hardware cost by about 50%.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Leadership</h2>
+        <div class="item">
+          <div class="item-top">
+            <h3>Governmental Relations Executive Director <span class="org">· Purdue Student Government</span></h3>
+            <span class="when">Nov 2024 – Present</span>
+          </div>
+          <p class="where">West Lafayette, IN</p>
+          <ul>
+            <li>Lobbied SB74, the Indiana Lifeline Bill, to a 9–0 vote in the state senate.</li>
+            <li>Purdue's rep at Big Ten on the Hill in D.C. Met U.S. senators on issues for 50,000+ students.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="skills">
+        <h2>Technical Skills</h2>
+        <p><strong>CAD &amp; manufacturing:</strong> Fusion 360, Siemens NX, GD&amp;T, DFM, DFA, sheet metal, CNC, FEA (Ansys, FreeFem++), CFD (OpenFOAM)</p>
+        <p><strong>Hardware:</strong> powertrain design, BLDC motors, battery systems, BMS, microcontrollers, on-board computing</p>
+        <p><strong>Software:</strong> C++, Python, JavaScript, React, Swift, ROS2, CoreML, YOLO, MATLAB, Git</p>
+      </section>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("printBtn");
+      if (!btn) return;
+      btn.addEventListener("click", function () { window.print(); });
+    })();
+  </script>
+</body>
+</html>

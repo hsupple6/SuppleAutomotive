@@ -10,7 +10,7 @@ window.HAYDEN_CONFIG = {
   email: "hsupple@purdue.edu",
   linkedin: "https://linkedin.com/in/hayden-supple",
   site: "suppleautomotive.com/hayden-supple",
-  resume: "resume/HaydenSupple_Resume.pdf",
+  resume: "resume/",
   education: {
     school: "Purdue University",
     degree: "B.S. Mechanical Engineering",

@@ -28,13 +28,29 @@
       if (viewerEl) {
         viewerEl.src = config.resume;
       }
+      var isPdf = /\.pdf($|\?)/i.test(config.resume);
       ['resumeDownload', 'footerResume'].forEach(function (id) {
         var resumeEl = document.getElementById(id);
-        if (resumeEl) {
-          resumeEl.href = config.resume;
-          resumeEl.setAttribute('download', '');
-        }
+        if (!resumeEl) return;
+        resumeEl.href = config.resume;
+        if (isPdf) resumeEl.setAttribute('download', '');
+        else resumeEl.removeAttribute('download');
       });
+      if (!isPdf && viewerEl) {
+        ['resumeDownload', 'footerResume'].forEach(function (id) {
+          var resumeEl = document.getElementById(id);
+          if (!resumeEl) return;
+          resumeEl.addEventListener('click', function (e) {
+            e.preventDefault();
+            try {
+              viewerEl.contentWindow.focus();
+              viewerEl.contentWindow.print();
+            } catch (err) {
+              window.open(config.resume, '_blank', 'noopener');
+            }
+          });
+        });
+      }
     }
     if (footerYear) {
       footerYear.textContent = String(new Date().getFullYear());
