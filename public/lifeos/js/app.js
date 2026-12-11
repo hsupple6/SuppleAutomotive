@@ -107,6 +107,8 @@
     mealOpen: {},
     mealEdit: {},
     macroFab: false,
+    fabPick: "",
+    gatePreload: false,
   };
 
   const CAT_COLOR = {
@@ -2173,6 +2175,16 @@
     return `<span>${num(used, 0)} used</span>${remain}`;
   }
 
+  function caloriesLeft(day, goal) {
+    return Math.round(Number(goal) || 0) - eatenAll(day);
+  }
+
+  function canPreloadCalories(day, goal) {
+    const target = Number(goal) || 0;
+    if (!(target > 0)) return false;
+    return caloriesLeft(day, target) >= 0;
+  }
+
   function slotBar(part) {
     const budget = Number(part.budget);
     const eaten = Number(part.eaten);
@@ -2468,7 +2480,7 @@
     if (gate.mode === "future") {
       return `<section class="meal-board is-empty"><p class="home-kicker">Ahead</p><h2>This day is still closed.</h2></section>`;
     }
-    const phases = dayPhases().filter((phase) => mealAppears(phase.id, date));
+    const phases = dayPhases().filter((phase) => mealAppears(phase.id, date) || mealEaten(day, phase.meal) > 0);
     const active = [];
     const done = [];
     phases.forEach((phase) => {
@@ -2605,7 +2617,7 @@
     const ring = composerRing(fig.totals.calories, fig.guide);
     const free = state.freeLog;
     const snack = phase && phase.kind === "snack";
-    const kicker = "Add food";
+    const kicker = state.gatePreload ? "Preload" : "Add food";
     const action = state.gateBusy ? "Sending…" : "Log";
     return `
       <div class="stack macros-page comp-page is-enter">
@@ -2768,7 +2780,9 @@
     if (back) back.onclick = () => {
       vibrate();
       if (!state.freeLog) rememberDraft();
+      if (state.gatePreload && state.gatePhaseId && state.mealEdit) state.mealEdit[state.gatePhaseId] = false;
       state.freeLog = false;
+      state.gatePreload = false;
       state.gateComposer = false;
       state.gateErr = "";
       renderMacros();
@@ -2809,69 +2823,162 @@
     renderMacros();
   }
 
-  function macroFabHTML(phases, enter) {
-    if (!phases.length) return "";
-    const open = Boolean(state.macroFab) && phases.length > 1;
-    const menu = phases.map((phase, i) => {
-      const label = phase.kind === "snack" ? `Add ${phase.name}` : `Log ${phase.name}`;
-      return `<button type="button" role="menuitem" data-fab="${esc(phase.id)}" style="animation-delay:${40 + i * 45}ms">${esc(label)}</button>`;
-    }).join("");
+  function macroFabHTML(phases, enter, allowPreload) {
+    if (!phases.length && state.fabPick !== "preload") return "";
+    if (!allowPreload && state.fabPick === "preload") state.fabPick = "";
+    const picking = state.fabPick === "preload" && allowPreload;
+    const menuOpen = Boolean(state.macroFab) && (picking || phases.length > 1 || allowPreload);
+    const slots = [
+      { id: "breakfast", name: "Breakfast" },
+      { id: "lunch", name: "Lunch" },
+      { id: "dinner", name: "Dinner" },
+    ];
+    const menu = picking
+      ? slots.map((slot, i) => (
+        `<button type="button" role="menuitem" class="is-preload" data-preload-slot="${esc(slot.id)}" style="animation-delay:${40 + i * 45}ms">${esc(slot.name)}</button>`
+      )).join("")
+      : phases.map((phase, i) => {
+        const label = phase.kind === "snack" ? `Add ${phase.name}` : `Log ${phase.name}`;
+        return `<button type="button" role="menuitem" data-fab="${esc(phase.id)}" style="animation-delay:${40 + i * 45}ms">${esc(label)}</button>`;
+      }).join("");
+    const preload = !picking && allowPreload
+      ? `<button type="button" role="menuitem" class="is-preload" data-fab-preload="1" style="animation-delay:${40 + phases.length * 45}ms">Preload</button>`
+      : "";
     return `
-      ${open ? `<button type="button" class="macro-fab-scrim" id="macroFabScrim" aria-label="Close log menu"></button>` : ""}
-      <div class="macro-fab${open ? " is-open" : ""}${enter ? " is-in" : ""}">
-        ${open ? `<div class="macro-fab-menu" role="menu">${menu}</div>` : ""}
-        <button type="button" class="macro-fab-btn" id="macroFabBtn" aria-label="${open ? "Close" : "Log food"}" aria-expanded="${open ? "true" : "false"}">
+      ${menuOpen ? `<button type="button" class="macro-fab-scrim" id="macroFabScrim" aria-label="Close log menu"></button>` : ""}
+      <div class="macro-fab${menuOpen ? " is-open" : ""}${enter ? " is-in" : ""}">
+        ${menuOpen ? `<div class="macro-fab-menu" role="menu">${menu}${preload}</div>` : ""}
+        <button type="button" class="macro-fab-btn" id="macroFabBtn" aria-label="${menuOpen ? "Close" : "Log food"}" aria-expanded="${menuOpen ? "true" : "false"}">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.15" stroke-linecap="round"/></svg>
         </button>
       </div>`;
   }
 
-  function bindMacroFab(phases) {
+  function bindMacroFab(phases, allowPreload) {
     const btn = $("macroFabBtn");
     if (!btn) return;
     btn.onclick = () => {
-      if (phases.length === 1) {
+      if (state.fabPick === "preload") {
+        vibrate();
+        state.fabPick = "";
+        state.macroFab = false;
+        renderMacros();
+        return;
+      }
+      if (phases.length === 1 && !allowPreload) {
         state.macroFab = false;
         openComposer(phases[0].id);
         return;
       }
       vibrate();
       state.macroFab = !state.macroFab;
+      if (!state.macroFab) state.fabPick = "";
       renderMacros();
     };
     const scrim = $("macroFabScrim");
     if (scrim) scrim.onclick = () => {
       state.macroFab = false;
+      state.fabPick = "";
       renderMacros();
     };
     $("screen").querySelectorAll("[data-fab]").forEach((el) => {
       el.onclick = () => {
         state.macroFab = false;
+        state.fabPick = "";
         openComposer(el.dataset.fab);
+      };
+    });
+    const preload = $("screen").querySelector("[data-fab-preload]");
+    if (preload) preload.onclick = () => {
+      vibrate();
+      state.macroFab = true;
+      state.fabPick = "preload";
+      renderMacros();
+    };
+    $("screen").querySelectorAll("[data-preload-slot]").forEach((el) => {
+      el.onclick = () => {
+        state.macroFab = false;
+        state.fabPick = "";
+        openComposer(el.dataset.preloadSlot, { preload: true });
       };
     });
   }
 
-  function openComposer(id) {
+  function queueMacroLines(phase, lines, label) {
+    const date = state.macroDate || todayISO();
+    const host = phase.kind === "snack" || phase.id === "day" ? "breakfast" : phase.meal;
+    const phaseId = phase.id;
+    const phaseKind = phase.kind;
+    const known = new Set(allDayRows(state.macros && state.macros.day).map((row) => String(row.id)));
+    void (async () => {
+      const fresh = [];
+      try {
+        let data = state.macros;
+        for (const line of lines) {
+          data = await LifeAPI.macroLog({
+            item_id: line.item_id,
+            qty: Number(line.qty),
+            meal: host,
+            date,
+          });
+          allDayRows(data && data.day).forEach((row) => {
+            const rowId = String(row.id);
+            if (!known.has(rowId)) {
+              known.add(rowId);
+              fresh.push(rowId);
+            }
+          });
+          state.macros = data;
+        }
+        if (phaseKind === "snack") rememberSnackIds(date, phaseId, fresh);
+        state.preloadBusy = false;
+        if (hashRoute().route === "macros" && (state.macroDate || todayISO()) === date) renderMacros();
+        showMacroToast(label, "ok");
+      } catch (err) {
+        if (phaseKind === "snack" && fresh.length) rememberSnackIds(date, phaseId, fresh);
+        if (phaseKind !== "snack" && phaseId && phaseId !== "day") unmarkGate(date, phaseId);
+        state.preloadBusy = false;
+        try { state.macros = await LifeAPI.macros(date); } catch (e) {}
+        if (hashRoute().route === "macros") renderMacros();
+        showMacroToast(err.message || "Could not save that log", "err");
+      }
+    })();
+  }
+
+  function openComposer(id, opts) {
+    const preload = Boolean(opts && opts.preload);
     state.macroFab = false;
+    state.fabPick = "";
     const date = state.macroDate || todayISO();
     if (date !== todayISO()) return;
     const phase = dayPhases().find((item) => item.id === id);
     if (!phase) return;
     const day = state.macros?.day || {};
-    const committed = mealCommitted(date, id, day);
-    if (committed && !mealEditing(id) && phase.kind !== "snack") return;
-    if (!mealAppears(id, date)) return;
+    if (preload) {
+      if (phase.kind === "snack") return;
+      const goal = Number(state.macros?.settings?.calories || 0);
+      if (!canPreloadCalories(day, goal)) return;
+    } else {
+      const committed = mealCommitted(date, id, day);
+      if (committed && !mealEditing(id)) return;
+      if (!mealAppears(id, date)) return;
+    }
     vibrate();
     if (state.gateComposer && state.gatePhaseId && state.gatePhaseId !== id) rememberDraft();
     const saved = state.gateDrafts[id];
     state.gateLines = saved ? saved.lines.slice() : [];
     state.gateQuery = saved ? saved.query : "";
     state.freeLog = false;
+    state.gatePreload = preload;
     state.gateComposer = true;
     state.gatePhaseId = id;
     state.gateDate = date;
     state.gateErr = "";
+    if (preload) {
+      state.mealOpen = state.mealOpen || {};
+      state.mealEdit = state.mealEdit || {};
+      state.mealEdit[id] = true;
+    }
     renderMacros();
   }
 
@@ -2936,11 +3043,9 @@
       paintComposerMeter();
       return;
     }
-    const host = free || phase.kind === "snack" ? "breakfast" : phase.meal;
     const phaseId = phase.id;
     const phaseKind = phase.kind;
     const label = phase.name || "Food";
-    const known = new Set(allDayRows(state.macros && state.macros.day).map((row) => String(row.id)));
     if (phaseId) delete state.gateDrafts[phaseId];
     if (phaseKind !== "snack" && phaseId && phaseId !== "day") {
       markGate(date, phaseId);
@@ -2949,46 +3054,17 @@
       state.mealOpen[phaseId] = false;
       state.mealEdit[phaseId] = false;
     }
+    const preloaded = state.gatePreload;
     state.gateBusy = false;
     state.freeLog = false;
+    state.gatePreload = false;
     state.gateComposer = false;
     state.gatePhaseId = "";
     state.gateLines = [];
     state.gateQuery = "";
     state.gateErr = "";
     renderMacros();
-
-    void (async () => {
-      const fresh = [];
-      try {
-        let data = state.macros;
-        for (const line of lines) {
-          data = await LifeAPI.macroLog({
-            item_id: line.item_id,
-            qty: Number(line.qty),
-            meal: host,
-            date,
-          });
-          allDayRows(data && data.day).forEach((row) => {
-            const id = String(row.id);
-            if (!known.has(id)) {
-              known.add(id);
-              fresh.push(id);
-            }
-          });
-          state.macros = data;
-        }
-        if (phaseKind === "snack") rememberSnackIds(date, phaseId, fresh);
-        if (hashRoute().route === "macros" && (state.macroDate || todayISO()) === date) renderMacros();
-        showMacroToast(`${label} logged`, "ok");
-      } catch (err) {
-        if (phaseKind === "snack" && fresh.length) rememberSnackIds(date, phaseId, fresh);
-        if (phaseKind !== "snack" && phaseId && phaseId !== "day") unmarkGate(date, phaseId);
-        try { state.macros = await LifeAPI.macros(date); } catch (e) {}
-        if (hashRoute().route === "macros") renderMacros();
-        showMacroToast(err.message || "Could not save that log", "err");
-      }
-    })();
+    queueMacroLines(phase, lines, preloaded ? `${label} preloaded` : `${label} logged`);
   }
 
   function armGateTicker() {
@@ -3026,6 +3102,8 @@
       state.mealOpen = {};
       state.mealEdit = {};
       state.macroFab = false;
+      state.fabPick = "";
+      state.gatePreload = false;
       state.gateDate = date;
     }
     if (state.freeLog) state.gateComposer = false;
@@ -3130,7 +3208,8 @@
       </div>`;
     const showComposer = pane !== "weight" && (state.freeLog || state.gateComposer);
     const logPhases = showComposer || pane === "weight" ? [] : activeMealPhases(day, date, canLog);
-    $("screen").innerHTML = pane === "weight" ? weightHTML : (showComposer ? composerHTML() : macroHTML + macroFabHTML(logPhases, enterPage));
+    const allowPreload = canLog && canPreloadCalories(day, plan.goal);
+    $("screen").innerHTML = pane === "weight" ? weightHTML : (showComposer ? composerHTML() : macroHTML + macroFabHTML(logPhases, enterPage, allowPreload));
     bindPaneSwitch();
     if (pane !== "weight") releaseWeightDock();
     if (pane === "weight") {
@@ -3160,7 +3239,7 @@
       });
       const targets = $("targetsBtn");
       if (targets) targets.onclick = () => openTargetsSheet();
-      bindMacroFab(logPhases);
+      bindMacroFab(logPhases, allowPreload);
       $("screen").querySelectorAll("[data-del]").forEach((btn) => {
         btn.onclick = () => deleteMacroLog(btn.dataset.del);
       });

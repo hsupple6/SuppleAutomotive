@@ -5990,6 +5990,13 @@ button.wt-figure:focus {
 
 .macro-fab-menu button:active { transform: scale(0.97); }
 
+.macro-fab-menu button.is-preload {
+  color: #a8dadc;
+  border-color: rgba(168, 218, 220, 0.45);
+}
+
+.preload-meal:disabled { opacity: 0.55; }
+
 @keyframes fab-pop {
   from { opacity: 0; transform: translateY(12px) scale(0.82); }
   to { opacity: 1; transform: none; }
